@@ -11,7 +11,7 @@ const server=http.createServer(async(req,res)=>{try{
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
  if(req.method==='POST'&&req.headers.origin!==origin)return send(res,403,{error:'Open the local application to make entries.'});
  const url=new URL(req.url,origin);if(restoring)return send(res,503,{error:'Backup restore in progress. Please wait.'});
- if(url.pathname==='/api/status')return send(res,200,{application:'MunicipalaccountingAccountant',version:'1.3.4',setupRequired:!store.get('accountant'),signedIn:!!authenticated(req)});
+ if(url.pathname==='/api/status')return send(res,200,{application:'MunicipalaccountingAccountant',version:'1.3.5',setupRequired:!store.get('accountant'),signedIn:!!authenticated(req)});
  if(url.pathname==='/api/setup'&&req.method==='POST'){store.setup(await body(req));return send(res,200,{ok:true});}
  if(url.pathname==='/api/login'&&req.method==='POST'){const p=await body(req);if(Date.now()-lastFailure>15*60000)failures=0;if(failures>=5)throw Error('Too many attempts. Try again in 15 minutes.');const a=store.get('accountant');if(!a||p.username!==a.username||!passwordOK(String(p.password||''),a.password)){failures++;lastFailure=Date.now();throw Error('Incorrect accountant username or password.');}failures=0;session={token:crypto.randomBytes(32).toString('hex'),expires:Date.now()+12*3600000};return send(res,200,{ok:true},{'Set-Cookie':`maa_session=${session.token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200`});}
  if(url.pathname.startsWith('/api/')&&!authenticated(req))return send(res,401,{error:'Sign in as the accountant.'});
@@ -26,3 +26,4 @@ const server=http.createServer(async(req,res)=>{try{
  }catch(e){send(res,400,{error:e.message});}});
 server.listen(port,'127.0.0.1',()=>console.log(`Municipalaccounting Accountant Edition: ${origin}`));
 for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(()=>{store.close();process.exit(0);}));
+
