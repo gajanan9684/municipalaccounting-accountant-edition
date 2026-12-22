@@ -1,0 +1,9 @@
+/data/
+/runtime/
+/tests/.runtime/
+/ui-test-data*/
+/tests/budget-import-check/
+*.sqlite*
+*.ulbbackup
+*.local.txt
+*.exe
