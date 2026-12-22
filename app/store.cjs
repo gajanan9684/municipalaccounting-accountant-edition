@@ -3,14 +3,14 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const seed=require('./budget-heads.json');
 const id=()=>crypto.randomUUID(),stamp=()=>new Date().toISOString();
 const categories=['Revenue receipt','Revenue expenditure','Capital receipt','Capital expenditure','Balance sheet'];
+const codeClass=(code)=>({'1':{kind:'Income',category:'Revenue receipt'},'2':{kind:'Expense',category:'Revenue expenditure'},'3':{kind:'Liability',category:'Balance sheet'},'4':{kind:'Asset',category:'Balance sheet'}})[String(code||'')[3]]||null;
 const todayIST=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
 const diffDays=(from,to)=>Math.round((new Date(to+'T00:00:00Z')-new Date(from+'T00:00:00Z'))/86400000);
 function optText(v,max=500){if(v===undefined||v===null||v==='')return '';if(typeof v!=='string'||v.length>max)throw Error('Text value exceeds allowed length.');return v.trim();}
 function text(v,max=500){if(typeof v!=='string'||!v.trim()||v.length>max)throw Error('Please complete the required text fields.');return v.trim();}
-// This edition records whole rupees.  Keeping the rule explicit prevents the
-// old misleading "two decimal places" message and avoids silently rounding
-// statutory amounts.
-function amount(v,zero=false){const n=Number(v);if(!Number.isSafeInteger(n)||n<(zero?0:1)||n>1e12)throw Error('Enter a valid amount in whole rupees.');return n;}
+// Monetary values are stored as integer paise; the UI converts rupees to paise
+// before posting, so no fractional paise or silent rounding is possible.
+function amount(v,zero=false){const n=Number(v);if(!Number.isSafeInteger(n)||n<(zero?0:1)||n>1e12)throw Error('Enter a valid amount with at most two decimal places.');return n;}
 function date(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||'')||new Date(v+'T00:00:00Z').toISOString().slice(0,10)!==v)throw Error('Enter a valid date.');return v;}
 function fy(d){const y=Number(d.slice(0,4))-(Number(d.slice(5,7))<4?1:0);return `${y}-${String(y+1).slice(-2)}`;}
 function hash(p,s=crypto.randomBytes(16).toString('hex')){return s+':'+crypto.scryptSync(p,s,64).toString('hex');}
@@ -58,7 +58,7 @@ class Store{
   }
  }
  action(action,p={}){return this.tx(()=>{
- if(action==='head'){const code=text(p.code,13);if(!/^\d{13}$/.test(code))throw Error('The sub-ledger code must contain exactly 13 digits.');const old=this.db.prepare('SELECT * FROM heads WHERE code=?').get(code);if(!['Income','Expense','Asset','Liability','Equity','Cash'].includes(p.kind)||!categories.includes(p.category))throw Error('Choose account type and budget category.');if(old&&(old.kind!==p.kind||old.category!==p.category)&&this.db.prepare('SELECT 1 FROM lines WHERE code=?').get(code))throw Error('A used head cannot be reclassified. Create a separate head.');const name=p.name===old?.name?p.name:text(p.name,250);this.db.prepare('INSERT INTO heads(code,name,kind,category,confirmed) VALUES(?,?,?,?,1) ON CONFLICT(code) DO UPDATE SET name=excluded.name,kind=excluded.kind,category=excluded.category,confirmed=1').run(code,name,p.kind,p.category);this.audit(old?'Head edited':'Head added',code,old,p);return code;}
+ if(action==='head'){const code=text(p.code,13);if(!/^\d{13}$/.test(code))throw Error('The sub-ledger code must contain exactly 13 digits.');const cls=codeClass(code);if(!cls)throw Error('The first object-code digit (digit 4) must be 1, 2, 3 or 4.');const old=this.db.prepare('SELECT * FROM heads WHERE code=?').get(code);if(old&&(old.kind!==cls.kind||old.category!==cls.category)&&this.db.prepare('SELECT 1 FROM lines WHERE code=?').get(code))throw Error('A used head cannot be reclassified. Create a separate head.');const name=p.name===old?.name?p.name:text(p.name,250);this.db.prepare('INSERT INTO heads(code,name,kind,category,confirmed) VALUES(?,?,?,?,1) ON CONFLICT(code) DO UPDATE SET name=excluded.name,kind=excluded.kind,category=excluded.category,confirmed=1').run(code,name,cls.kind,cls.category);this.audit(old?'Head edited':'Head added',code,old,{...p,kind:cls.kind,category:cls.category});return code;}
  if(action==='fund'){const funds=this.get('funds');const name=text(p.name,100);if(funds.includes(name))throw Error('Fund already exists.');this.set('funds',[...funds,name]);this.audit('Fund added',name,null,p);return;}
  if(action==='scheme'){text(p.name,200);return this.save('scheme',{...p,name:p.name.trim()});}
  if(action==='party'){text(p.name,150);return this.save('party',p);}
