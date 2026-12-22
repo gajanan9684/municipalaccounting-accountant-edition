@@ -1,5 +1,7 @@
 # Municipalaccounting Accountant Edition
 
+Version 1.3.5
+
 A separate, offline Windows accounting application for one accountant in an urban local body. It does not share a database or require the original Municipalaccounting installation. There are no departmental forwarding or officer approval steps.
 
 ## Start
@@ -35,6 +37,8 @@ Open a voucher from the day book. **Reverse / correct** creates the opposite ent
 
 Use Bank reconciliation to record statement clearing dates. The screen shows book balance, net uncleared entries and expected statement balance. Closing a period prevents entries and reversals dated in that period.
 
+Accounting safeguards in v1.3.5 reject receipt credits to non-receipt heads, require capital grants to use capital-receipt heads and revenue grants to use revenue-receipt heads, and block expenditure that exceeds an existing budget allocation for the same head, fund and financial year. Amounts are recorded in whole rupees; no decimal value is silently rounded.
+
 ## Reports and backup
 
 The app includes a day book, general ledger, cash book, individual bank book, trial balance, income and expenditure, balance sheet, receipts/payments, bill/outstanding register, grant register, budget actuals and audit trail. Use Print or Export CSV on the selected screen. Report filters cover dates, fund and scheme. Amounts remain on one line.
@@ -46,3 +50,4 @@ Back up regularly under **Backup & settings**. The `.ulbbackup` file contains th
 With Node.js 24 or later, run `npm start`. There are no npm runtime dependencies or external fonts, scripts or online services. Run `npm test` for accounting and HTTP backup/restore checks. Windows launcher source is in `tools/Launcher.cs`. `tools/package.ps1` creates a clean distributable using an existing official Node.js runtime folder.
 
 The chart is imported from the user-supplied `Budget_Preparation_Budget_wiseBULD.xlsx`, sheet `Budget Wise`, rows 5–441. Workbook amounts were not imported as live opening balances or allocations. The supplied financial-management user guide was used to identify workflows; its original PDF and local extraction are not included in the distribution. See `docs/COVERAGE.md` for the exact implemented scope.
+
