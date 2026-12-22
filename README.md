@@ -1,6 +1,6 @@
 # Municipalaccounting Accountant Edition
 
-Version 1.3.6
+Version 1.3.7
 
 A separate, offline Windows accounting application for one accountant in an urban local body. It does not share a database or require the original Municipalaccounting installation. There are no departmental forwarding or officer approval steps.
 
@@ -37,7 +37,7 @@ Open a voucher from the day book. **Reverse / correct** creates the opposite ent
 
 Use Bank reconciliation to record statement clearing dates. The screen shows book balance, net uncleared entries and expected statement balance. Closing a period prevents entries and reversals dated in that period.
 
-Accounting safeguards in v1.3.6 reject receipt credits to non-receipt heads, require capital grants to use capital-receipt heads and revenue grants to use revenue-receipt heads, and block expenditure that exceeds an existing budget allocation for the same head, fund and financial year. Monetary values are stored as integer paise, preserving up to two decimal places without silent rounding. The first object-code digit (digit 4 of the 13-digit head) automatically determines classification: 1 revenue receipt, 2 revenue expenditure, 3 liability, and 4 asset.
+Accounting safeguards in v1.3.7 reject receipt credits to inappropriate heads, require revenue grants to use revenue-receipt heads and capital grants to use liability heads (digit 3), and block expenditure that exceeds an existing budget allocation for the same head, fund and financial year. Monetary values are stored as integer paise, preserving up to two decimal places without silent rounding. The first object-code digit (digit 4 of the 13-digit head) automatically determines classification: 1 revenue receipt, 2 revenue expenditure, 3 liability, and 4 asset.
 
 ## Reports and backup
 
