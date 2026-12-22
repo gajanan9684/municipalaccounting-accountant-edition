@@ -1,6 +1,6 @@
 # Municipalaccounting Accountant Edition
 
-Version 1.3.5
+Version 1.3.6
 
 A separate, offline Windows accounting application for one accountant in an urban local body. It does not share a database or require the original Municipalaccounting installation. There are no departmental forwarding or officer approval steps.
 
@@ -12,8 +12,8 @@ On first launch, enter the ULB name, accountant name, username and a password of
 
 ## Initial setup
 
-1. Under **Budget & account heads**, review the imported chart. All 437 source codes, Marathi names and source row references are retained. The source workbook contains no account-type or budget-category column. Suggested classifications therefore need review, especially funds, banks, advances and liabilities. Correct categories before using a head.
-2. Use **Add head** to create a new 13-digit head. Function (3), object (4), fund (2) and sub-ledger (4) parts can be entered separately. These parts compose the code; existing codes keep leading zeros. Use the council's applicable accounting classification when adding new heads.
+1. Under **Budget & account heads**, review the imported chart. All 437 source codes, Marathi names and source row references are retained. Classification is derived from digit 4, the first object-code digit: 1 = revenue receipt, 2 = revenue expenditure, 3 = liability, 4 = asset.
+2. Use **Add head** to create a new 13-digit head. Function (3), object (4), fund (2) and sub-ledger (4) parts can be entered separately. These parts compose the code; existing codes keep leading zeros. New heads must use 1, 2, 3 or 4 as the first object-code digit; account type and budget category are generated automatically.
 3. Add funds, schemes, parties and bank accounts. Each bank account has its own identity and balance even when multiple bank accounts share one account head. Missing bank/cash/equity heads can be added without importing the old application's chart.
 4. Enter balanced **Opening** vouchers for assets, liabilities and equity. Bank lines require the individual bank account.
 5. Add or revise budget allocations for the financial year. The four budget categories are Revenue receipt, Revenue expenditure, Capital receipt and Capital expenditure. Balance sheet heads can be kept outside those categories. Revisions retain history, including reductions below actual expenditure.
@@ -37,7 +37,7 @@ Open a voucher from the day book. **Reverse / correct** creates the opposite ent
 
 Use Bank reconciliation to record statement clearing dates. The screen shows book balance, net uncleared entries and expected statement balance. Closing a period prevents entries and reversals dated in that period.
 
-Accounting safeguards in v1.3.5 reject receipt credits to non-receipt heads, require capital grants to use capital-receipt heads and revenue grants to use revenue-receipt heads, and block expenditure that exceeds an existing budget allocation for the same head, fund and financial year. Amounts are recorded in whole rupees; no decimal value is silently rounded.
+Accounting safeguards in v1.3.6 reject receipt credits to non-receipt heads, require capital grants to use capital-receipt heads and revenue grants to use revenue-receipt heads, and block expenditure that exceeds an existing budget allocation for the same head, fund and financial year. Monetary values are stored as integer paise, preserving up to two decimal places without silent rounding. The first object-code digit (digit 4 of the 13-digit head) automatically determines classification: 1 revenue receipt, 2 revenue expenditure, 3 liability, and 4 asset.
 
 ## Reports and backup
 
